@@ -7,7 +7,7 @@ const table=(headers,rows)=>'<div class="scroll gap"><table><thead><tr>'+headers
 const balls=d=>'<span class="num">'+d.a.map(pad).join(' ')+' <span class="extra">＋ '+d.b.map(pad).join(' ')+'</span></span>';
 const sources={};
 for(const [id,game] of Object.entries(D.games)) sources[id]={data:D.demo(game),label:'模拟数据',demo:true};
-let g,data,o,results,cum,view=0,rolling=false,active=0,historyPage=0;
+let g,data,o,results,cum,hSpan=0,view=3,rolling=false,active=0,historyPage=0;
 const sum=a=>a.reduce((x,y)=>x+y,0);
 function save(name,lines){
   const url=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -31,7 +31,7 @@ function setGame(reset){
   $('badge').className='tag'+(src.demo?'':' real');
   $('source').textContent=g.name+'　/　共 '+data.length+' 期　/　'+data[0].id+' – '+data.at(-1).id+'　/　'+src.label;
   $('main').textContent=g.main;$('extra').textContent=g.extra;
-  const windows=[10,20,30,50,60,100,150,200,300].filter(x=>x<data.length);
+  const windows=[10,20,30,50,60,100,120,150,200,300].filter(x=>x<data.length);
   options('win',windows,x=>x+' 期',windows.includes(30)?30:windows.at(-1));
   if(reset){
     options('h',D.range(g.k),x=>'≥ '+x+' 个',g.k-2);
@@ -39,7 +39,8 @@ function setGame(reset){
     $('tail').value=0;
     $('seed').value=2026;
   }
-  historyPage=0;$('query').value='';$('filter').value='all';run();
+  historyPage=0;hSpan=0;$('query').value='';$('filter').value='all';results=null;
+  run();
 }
 function run(){
   if(!$('settings').reportValidity())return;
@@ -57,10 +58,11 @@ function run(){
         let n=0;
         return results.map(d=>n+=+d.scores[j].pass);
       });
+      stash[$('game').value]=fromRun();resetReview();
       $('download').disabled=false;
       show(view);
     }catch(err){
-      $('error').textContent=err.message;$('error').hidden=false;
+      $('busy').hidden=true;$('error').textContent=err.message;$('error').hidden=false;
       for(const id of ['summary','history','audit'])$(id).hidden=true;
       results=null;
     }finally{$('settings').inert=false;$('import').disabled=$('reset').disabled=false;$('go').textContent='运行回测';$('go').disabled=false}
@@ -68,12 +70,23 @@ function run(){
 }
 function show(i){
   view=i;
-  document.querySelectorAll('nav button').forEach((b,j)=>{
-    b.classList.toggle('on',i===j);
-    if(i===j)$('title').textContent=b.textContent;
+  $('busy').hidden=!!results||i===1;
+  document.querySelectorAll('nav button').forEach(b=>{
+    const on=+b.dataset.view===i;b.classList.toggle('on',on);
+    if(on)$('title').textContent=b.textContent;
   });
-  ['summary','history','audit'].forEach((id,j)=>$(id).hidden=i!==j||!results);
-  if(!results)return;
+  $('basicHero').hidden=$('settings').hidden=$('reset').hidden=i===3;
+  $('archive').hidden=i!==3||!results;
+  $('download').hidden=i===1;
+  if(i===3)$('error').hidden=true;
+  if(i!==3&&o&&results&&['win','size','seed','h','e','tail'].some(k=>+$(k).value!==o[k])){$('error').textContent='基础参数已更改，请点“运行回测”以应用。';$('error').hidden=false}
+  ['summary','history','audit'].forEach((id,j)=>$(id).hidden=i!==j||(!results&&i!==1));
+  if(i===3){
+    if(!$('archive').hidden)renderReview();
+    return;
+  }
+  if(i===1){historyView();return}
+  if(!results){if(!$('go').disabled)run();return}
   [overview,historyView,auditView][i]();
 }
 function overview(){
@@ -141,11 +154,27 @@ function features(d,prev){
   return [sum(a),a.at(-1)-a[0],a.filter(x=>x%2).length,a.filter((x,i)=>i&&x-a[i-1]===1).length,prev?a.filter(x=>prev.a.includes(x)).length:'—'];
 }
 function historyView(){
-  $('stats').innerHTML=[['a',g.m,g.main],['b',g.n,g.extra]].map(([k,n,t])=>{
-    const counts=D.frequency(data,k,n),mx=Math.max(...counts);
-    return '<article class="panel gap"><div class="row"><h2>'+t+'出现频次</h2><small>全部 '+data.length+' 期 · 颜色越深，出现次数越多</small></div><div class="hist">'+counts.map((c,i)=>'<div class="cell" style="background:rgba(12,167,143,'+(.035+.28*c/mx)+')"><b>'+pad(i+1)+'</b><span>'+c+' 次</span><span>'+pct(c/data.length)+'</span></div>').join('')+'</div></article>';
+  const structTitle=g.k===6?'第二位升平降':'五分区分布';
+  const subset=data.slice(-(+hSpan||data.length));
+  const offset=data.length-subset.length;
+  const distribution={};
+  subset.forEach((d,i)=>{
+    const key=Review.struct(d,data[offset+i-1],g);
+    if(key!=='—')distribution[key]=(distribution[key]||0)+1;
+  });
+  const items=Object.entries(distribution).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  $('stats').innerHTML='<article class="panel gap"><div class="row"><h2>'+structTitle+'</h2><select id="histWindow" aria-label="历史统计区间"></select></div><p class="sub">'+
+    (g.k===6?'比较本期与上期升序第二位红球。首条记录没有前期时跳过。':'按 01–07、08–14、15–21、22–28、29–35 分组，各组显示落入的前区球数。列出最常见的六种分布。')+'</p><div class="gridStats">'+items.map(([name,n])=>'<span>'+name+'　<b>'+n+'</b> 期</span>').join('')+'</div></article>'+
+    [['a',g.m,g.main],['b',g.n,g.extra]].map(([k,n,t])=>{
+    const counts=D.frequency(subset,k,n),mx=Math.max(...counts);
+    return '<article class="panel gap"><div class="row"><h2>'+t+'出现频次</h2><small>统计 '+subset.length+' 期 · 颜色越深，出现次数越多</small></div><div class="hist">'+counts.map((c,i)=>'<div class="cell" style="background:rgba(12,167,143,'+(.035+.28*c/mx)+')"><b>'+pad(i+1)+'</b><span>'+c+' 次</span><span>'+pct(c/subset.length)+'</span></div>').join('')+'</div></article>';
   }).join('');
-  paginate('records',data.slice().reverse(),historyPage,p=>{historyPage=p;historyView()},['期号','开奖号码',g.main+'和值','跨度','奇数个数','连号对数','与上期重号'],(d,i)=>[d.id,balls(d),...features(d,data[data.length-2-historyPage*15-i])]);
+  options('histWindow',[0,30,60,120,300].filter(n=>n<data.length),x=>x?'近 '+x+' 期':'全部历史',hSpan);
+  $('histWindow').onchange=()=>{hSpan=+$('histWindow').value;historyPage=0;historyView()};
+  paginate('records',subset.slice().reverse(),historyPage,p=>{historyPage=p;historyView()},['期号','日期','开奖号码',structTitle,g.main+'和值','跨度','奇数个数','连号对数','与上期重号'],(d,i)=>{
+    const prev=data[data.length-2-historyPage*15-i];
+    return [d.id+(d.flag?' *':''),d.date||'—',balls(d),Review.struct(d,prev,g),...features(d,prev)];
+  });
 }
 function auditView(){
   const rows=results.filter(r=>{
@@ -162,7 +191,7 @@ function detail(i,j){
   $('body').querySelectorAll('.seg button').forEach((b,k)=>b.onclick=()=>detail(i,k));
   $('exportOne').onclick=()=>save(g.name+'-'+d.id+'-'+methods[j],['来源,期号,方法,窗口,种子,序号,主区,副区,主区命中,副区命中,达标',...list.map(({t,k,s})=>[originLabel(),d.id,methods[j],o.win,o.seed,k+1,t.a.join(' '),t.b.join(' '),s.h,s.e,+s.pass].join(','))]);
 }
-function originLabel(){return sources[$('game').value].demo?'模拟数据':'本地导入'}
+function originLabel(){const s=sources[$('game').value];return s.demo?'模拟数据':'本地导入'}
 function csv(rows){return [D.header(g),...rows.map(d=>[d.id,...d.a,...d.b].join(','))]}
 $('download').onclick=()=>{
   const columns=['来源','彩种','期号','主区','副区','窗口','注数','种子','主区门槛','副区门槛','训练起期','训练止期',...methods.flatMap(m=>[m+'达标注数',m+'是否达标',m+'最高主区命中',m+'最高主区时的副区命中'])];
@@ -208,5 +237,127 @@ $('total').onclick=$('rolling').onclick=ev=>{
   rolling=ev.target.id==='rolling';$('total').classList.toggle('on',!rolling);$('rolling').classList.toggle('on',rolling);plot();
 };
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(+b.dataset.view));
-window.addEventListener('resize',()=>{if(!view)plot()});
+window.addEventListener('resize',()=>{if(!view&&results)plot()});
+
+// Archived observations never feed ticket generation. Public mode creates a
+// fresh comparison from the current baseline run on each game.
+const stash={};
+let aView,evtPage=0;
+
+function fromRun(){
+  const ids=results.map(r=>r.draw.id);
+  const plans=methods.map((name,j)=>[1,name,results.map(r=>r.scores[j].h).join(''),results.map(r=>r.scores[j].dual<0?'-':r.scores[j].dual).join('')]);
+  return {plans,ids,data,lookup:new Map(data.map(d=>[d.id,d]))};
+}
+function book(){return stash[$('game').value]}
+function resetReview(){
+  const b=book();
+  if(!b)return;
+  const rounds=Array.from(new Set(b.plans.map(p=>p[0]))).reverse();
+  const years=Array.from(new Set(b.ids.map(q=>b.lookup.get(q).date?.slice(0,4)).filter(Boolean))).reverse();
+  options('aYear',[0,...years],v=>v?v+' 年':'全部年份',0);
+  $('aYear').disabled=!years.length;
+  options('aRound',rounds,r=>'本次运行',rounds[0]);
+  $('aRound').disabled=rounds.length===1;
+  $('unverified').hidden=!b.data.some(d=>d.flag);
+  $('omit').checked=false;
+  $('aSpan').value=0;$('eFind').value='';$('eFilter').value='high';
+  selectPlans(true);
+}
+function selectPlans(reset=false){
+  const b=book(),round=+$('aRound').value;
+  const pool=b.plans.map((v,i)=>i).filter(i=>b.plans[i][0]===round);
+  const lastRef=+$('aRef').value;
+  const defaultIndex=0;
+  options('aPlan',pool,i=>b.plans[i][1],defaultIndex);
+  const compareIndices=pool;
+  const defaultRef=2;
+  options('aRef',compareIndices,i=>b.plans[i][0]===round?b.plans[i][1]:'参考方案',!reset&&compareIndices.includes(lastRef)?lastRef:defaultRef);
+  evtPage=0;
+}
+function rTotal(v){return v.toLocaleString('en-US')}
+function rRate(v,d){return d?(100*v/d).toFixed(2)+'%':'—'}
+function rDelta(n){return '<span class="'+(n>0?'pos':n<0?'neg':'muted')+'">'+(n>0?'+':'')+n+'</span>'}
+function rMetric(title,val,line,first=false){return '<div class="metric '+(first?'first':'')+'"><div class="sub">'+title+'</div><div class="big">'+val+'</div><small>'+line+'</small></div>'}
+function renderReview(){
+  const src=book();if(!src)return;
+  const key=$('game').value,game=D.games[key],k=game.k,round=+$('aRound').value;
+  $('ssqTab').classList.toggle('on',key==='ssq');$('dltTab').classList.toggle('on',key==='dlt');
+  const primary=+$('aPlan').value,control=+$('aRef').value,p=src.plans[primary],ref=src.plans[control];
+  const indices=Review.slice(src,0,$('omit').checked,+$('aYear').value);
+  const limit=+$('aSpan').value;
+  const indicesFor=t=>{
+    const valid=indices.filter(i=>i<Math.min(t[2].length,ref[2].length));return limit?valid.slice(-limit):valid;
+  };
+  const calc=t=>Review.compare(src.ids,t,ref,k,indicesFor(t));
+  const {counts:c,events}=calc(p);
+  aView={events,p,ref,game,key,src,round};
+  const dualName=game.main+'≥'+(k-1)+' 且'+game.extra+'全中';
+  const label=originLabel();
+  $('rBadge').textContent=label;
+  $('rBadge').className='tag'+('');
+  $('aInfo').textContent=game.name+'　/　历史 '+rTotal(src.data.length)+' 期　/　'+('本次回测 '+rTotal(src.ids.length)+' 期 · 3 种方法');
+  const span=(events.length?events[0].id+' – '+events.at(-1).id:'暂无可比期')+'　·　每期 '+(o.size)+' 注';
+  $('rScope').textContent=span+('　·　窗口 '+o.win+' 期，种子 '+o.seed);
+  $('rSave').disabled=!c.n;
+  let note='当前显示基础回测的运行结果。可在「基础回测」导入数据或修改参数。';
+  const warning=primary===control?'当前观察与对照是同一方案，请切换其中一项。':!c.n?'当前条件下没有可比期次，请放宽年份或筛选条件。':'';
+  $('rAlert').className='summaryNote'+(warning?' warn':'');$('rAlert').textContent=warning||note;
+  $('rCards').innerHTML=rMetric('可比期数',rTotal(c.n),p[1]+' 对照 '+ref[1],true)+
+    rMetric('主区全中',c.full+'<small>期</small>','对照 '+c.oldFull+' 期，净变化 '+rDelta(c.full-c.oldFull))+
+    rMetric(k===6?'五红升六红':'四前升五前',rRate(c.up,c.near),c.near?c.up+' / '+c.near+' 个差一期次':'对照无差一期次')+
+    rMetric('同注双区达标',c.dual+'<small>期</small>',dualName);
+  const bands=[['升全',c.up,'#038779'],['仍差一',c.near-c.up-c.down,'#b1c8d1'],['降档',c.down,'#d38b51']];
+  $('breakdown').innerHTML='<div id="flow">'+bands.filter(x=>x[1]).map(v=>'<div style="--tone:'+v[2]+';flex:'+v[1]+'"></div>').join('')+'</div><div class="keyrow">'+bands.map(v=>'<span><i class="dot" style="--c:'+v[2]+'"></i>'+v[0]+' <b>'+v[1]+'</b></span>').join('')+'</div><div class="note">对照最高恰中 '+(k-1)+' 个的共 '+c.near+' 期。原全中 '+c.oldFull+' 期中保住 '+c.kept+' 期，失去 '+c.lost+' 期。</div>';
+  $('deltas').innerHTML=[['新增达标',c.highPlus],['失去达标',c.highMinus],['净增期次',rDelta(c.high-c.baseHigh)]].map(([t,n])=>'<div><small>'+t+'</small><strong>'+n+'</strong></div>').join('');
+  $('pairText').textContent='这里按主区至少命中 '+(k-1)+' 个计算，观察方案 '+c.high+' 期，对照 '+c.baseHigh+' 期。两区全部命中同一注共 '+c.perfect+' 期。';
+  $('tableHead').textContent='三种基础方法对比';
+  const lines=[],shown=[];
+  src.plans.forEach((v,j)=>{
+    if(v[0]!==round&&j!==control)return;
+    const t=calc(v).counts;
+    const rate=rRate(t.up,t.near);
+    shown.push(j);
+    lines.push(['<button data-choice="'+j+'">'+v[1]+'</button>'+(j===control?' <small>对照</small>':''),t.n,t.high,rDelta(t.high-t.baseHigh),t.full,t.up+' / '+t.near,rate,t.down,t.kept+' / '+t.oldFull,t.dual,t.perfect]);
+  });
+  $('aTable').innerHTML=table(['方案','有效期','主区≥'+(k-1),'净增','主区全中','升全 / 差一','转化率','降档','保住 / 原全中','双区达标','两区全中'],lines);
+  $('aTable').querySelectorAll('tbody tr').forEach((tr,j)=>tr.classList.toggle('focused',shown[j]===primary));
+  $('aTable').querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
+    const index=+btn.dataset.choice;
+    if(src.plans[index][0]!==round){$('aRound').value=src.plans[index][0];selectPlans(true)}
+    $('aPlan').value=index;evtPage=0;renderReview();
+  });
+  $('rCaveat').textContent=('当前结果仅作统计参考。')+' 同一批历史上的差异不能证明未来预测优势。';
+  drawEvents();
+}
+function reason(v){
+  return v.up?'差一升全':v.down?'差一降档':v.lost?'失去全中':v.gained?'新增全中':v.a===v.b?'持平':v.b>v.a?'提升':'下降';
+}
+function drawEvents(){
+  const {events,src,game}=aView,s=$('eFind').value.trim(),f=$('eFilter').value;
+  let list=events.filter(v=>v[f]&&v.id.includes(s)).reverse();
+  paginate('eTable',list,evtPage,i=>{evtPage=i;drawEvents()},['期号','日期','开奖号码','对照主区','观察主区','副区全中时的主区最高','变化'],v=>{
+    const d=src.lookup.get(v.id);
+    return [d.id+(d.flag?' *':''),d.date||'—',balls(d),v.a,v.b,v.d<0?'—':v.d,'<span class="pill '+(v.b>v.a?'good':v.a>v.b?'neg':'faint')+'">'+reason(v)+'</span>'];
+  });
+}
+function exportComparison(){
+  const {events,src,p,ref,game,round}=aView;
+  const stamp=originLabel();
+  save('DrawLab-'+stamp+'-'+game.name+'-对照',[
+   '来源,彩种,观察轮次,观察方案,对照轮次,对照方案,期号,日期,对照主区,观察主区,对照副区全中时主区最高,观察副区全中时主区最高,变化,记录说明',
+   ...events.map(v=>[stamp,game.name,round,p[1],ref[0],ref[1],v.id,src.lookup.get(v.id).date||'',v.a,v.b,v.e<0?'':v.e,v.d<0?'':v.d,reason(v),src.lookup.get(v.id).flag?'未独立核实':''].join(','))]);
+}
+$('rSave').onclick=exportComparison;
+$('rReset').onclick=()=>{resetReview();renderReview()};
+$('aRound').onchange=()=>{selectPlans(true);renderReview()};
+for(const id of ['aPlan','aRef','aYear','aSpan','omit'])$(id).onchange=()=>{evtPage=0;renderReview()};
+$('eFilter').onchange=$('eFind').oninput=()=>{evtPage=0;drawEvents()};
+$('seeClose').onclick=()=>{$('eFilter').value='close';$('eFind').value='';evtPage=0;drawEvents();$('checkRows').scrollIntoView({block:'start'})};
+for(const key of ['ssq','dlt'])$(key+'Tab').onclick=()=>{
+  if(key===$('game').value)return;
+  $('game').value=key;setGame(true);
+};
+$('rHelp').onclick=()=>modal('如何看这份对照','<div class="help"><p>先选择观察方法和对照，再比较同一期、相同注数下的结果。双区达标必须由同一注同时满足主区最多差一球和副区全中。同一期有多注达标只算一次。</p><p>差一升全率的分母是对照方案主区最高恰好差一球的期数，分子是这些期次中观察方案主区全中的期数。降档统计同一分母内低于原门槛的期次。分母为零时显示横线。</p><p>支持取最近若干可比期。期次追溯中的搜索和筛选只改变明细，导出包含当前对照的所有可比期。</p><p>“副区全中时的主区最高”只统计副区全中的注。横线表示该期没有任何一注副区全中。</p>'+('<p>本页成绩由基础回测产生。可修改基础参数，运行后返回这里比较。</p>')+'</div>');
+
 setGame(true);

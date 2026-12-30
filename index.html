@@ -1,15 +1,64 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DrawLab · 历史数据统计与回测平台</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>DrawLab 0.2.0 · 历史数据统计与回测平台</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#152f37;background:#f2f6f6;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--teal:#007c71;--border:#dce5e6;--sub:#5e757d;--ink:#102e39}button,select,input,textarea{font:inherit;color:inherit;cursor:pointer;border:1px solid #d6e1e2;background:white;border-radius:8px;padding:8px 13px}button:hover,select:hover{border-color:#299c90;color:#00766f}button:disabled{opacity:.5;cursor:default}button{font-weight:550}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #61d3c4}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.primary:hover{background:#00645d}h1,h2,p,h3{margin:0}h1{font-size:26px;letter-spacing:.3px}h2{font-size:17px}small,.sub,footer{color:var(--sub);font-size:13px}.wrap{max-width:1280px;margin:auto;padding:0 36px}.row,nav,header .wrap,.brand,.controls,.tags,.buttons{display:flex;align-items:center;gap:12px}.row{justify-content:space-between;flex-wrap:wrap}header{background:#102e39;color:#fff}header .wrap{min-height:70px;gap:48px}.brand{font-size:23px;font-weight:700;letter-spacing:-.7px;gap:9px}nav{gap:24px;align-self:stretch}nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;color:#b5cacf;padding:4px 4px 0}nav button.on,nav button:hover{color:#fff;border-color:#4bd4be}.local{margin-left:auto;color:#c2d7da;font-size:13px}.local:before{content:"";display:inline-block;margin-right:8px;width:7px;height:7px;border-radius:50%;background:#53d8b5}.hero{padding:26px 0 20px}.hero .sub{margin-top:5px}.tag{display:inline-block;background:#fff1d6;color:#915c0c;font-size:12px;padding:3px 9px;border-radius:5px;font-weight:500;vertical-align:middle;letter-spacing:0;margin-left:6px}.tag.real{background:#ddf5ef;color:#006e60}.panel,.metric{border:1px solid var(--border);background:white;border-radius:14px;box-shadow:0 2px 3px #1f4e5c03;padding:21px 23px;min-width:0}.controls{align-items:flex-end;gap:13px;flex-wrap:wrap;padding:17px 20px}.controls label{flex:1;min-width:85px;font-size:12px;color:var(--sub)}.controls input,.controls select{background:#f9fbfb;display:block;font-size:14px;color:#16363c;width:100%;padding:8px 6px;margin-top:5px;height:39px}.controls input{cursor:text}.controls button{height:39px;min-width:105px}.controls .wide{flex:1.25}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:16px 0}.metric{padding:17px 21px}.big{font:650 30px/1.4 "Segoe UI",sans-serif;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin:5px 0}.big small{font:400 13px "Microsoft YaHei";letter-spacing:0;margin-left:5px}.dot{display:inline-block;vertical-align:1px;background:var(--c);width:9px;height:9px;border-radius:50%;margin-right:7px}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);gap:16px}.gap{margin-top:16px}.seg{display:flex;border-radius:8px;padding:3px;background:#eef3f4}.seg button{font-size:12px;border:0;padding:5px 10px;background:none;color:#607981}.seg button.on{background:white;color:var(--teal);box-shadow:0 1px 3px #0c323523}.tags{font-size:12px;gap:18px;margin:13px 0 3px;flex-wrap:wrap}.plot{position:relative;height:245px}.plot svg{width:100%;height:100%;display:block;touch-action:pan-y}.tip{position:absolute;top:20px;background:#112f39f5;color:white;pointer-events:none;padding:11px 14px;border-radius:9px;font-size:12px;line-height:1.85}.bars{height:13px;border-radius:4px;background:#edf2f3;display:flex;overflow:hidden;margin:8px 0}.legend{font-size:12px;display:flex;justify-content:space-between;gap:4px;color:var(--sub)}.pair{margin:23px 0 0}.note{border-top:1px solid var(--border);padding-top:13px;margin-top:19px;color:var(--sub);font-size:13px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:11px 13px;border-bottom:1px solid #e6eded}th{font-weight:500;background:#f5f8f9;color:var(--sub)}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}.num{font:600 14px Consolas,monospace;letter-spacing:.6px}.extra{color:#4064c6}.link{background:none;color:var(--teal);border:0;padding:3px}.good{color:#007963;background:#e9f7f3}footer{padding:21px 0 32px}.hidden,[hidden]{display:none!important}dialog{color:inherit;width:min(640px,94vw);border:0;border-radius:16px;padding:25px;max-height:88vh}dialog::backdrop{background:#0b2b36a3}dialog p{margin:14px 0}textarea{width:100%;height:130px;cursor:text;font:13px/1.6 Consolas,monospace}#error{color:#a04222;background:#ffefe7;padding:10px 14px;border-radius:8px;margin-top:10px}.hist{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px;margin-top:15px}.cell{padding:10px;border-radius:8px}.cell b{font:600 18px Consolas,monospace}.cell span{display:block;font-size:12px}.detail{max-height:48vh;overflow:auto}.detail th{position:sticky;top:0}.pager{margin-top:15px}.pager button{font-size:12px}.buttons{flex-wrap:wrap;gap:8px}.help p{line-height:1.85}.help h3{margin-top:16px;font-size:15px}.lite{font-size:13px;padding:6px 10px}
 @media(max-width:960px){.wrap{padding:0 18px}.controls label,.controls .wide{flex:1 0 21%}.controls button{flex:1 0 21%}.local{display:none}.grid{grid-template-columns:1fr}.panel,.metric{padding:16px}.metrics{gap:10px}.big{font-size:25px}}
 @media(max-width:680px){header .wrap{gap:12px;flex-wrap:wrap;padding-top:13px}.brand{font-size:21px}nav{width:100%;gap:18px}nav button{padding-bottom:10px}.metrics{grid-template-columns:1fr 1fr}.wrap{padding:0 12px}.hero{padding:18px 0 13px}.hero .buttons{width:100%}.hero button{flex:1}.panel,.metric{padding:14px}.controls label,.controls .wide,.controls button{flex:1 0 41%}.legend,small,.sub{font-size:12px}.big{font-size:24px}h1{font-size:22px}.tags{gap:10px}.plot{height:220px}.metric small{font-size:11px}.row{gap:8px}.seg button{padding:5px 7px}dialog{padding:15px}th,td{padding:10px 7px}.pager{justify-content:center}}
-</style></head>
+
+header .wrap{gap:30px}.brand small{font-size:11px;letter-spacing:.2px;color:#b6d8d5;border:1px solid #527579;padding:2px 6px;border-radius:6px}nav{gap:20px}
+#reviewHead h1{font-weight:700}.tabs{display:flex;background:#e1ebeb;border-radius:9px;padding:4px;gap:3px}.tabs button{border:0;padding:7px 18px;background:none;color:#50696d}.tabs button.on{background:white;color:#006e63;box-shadow:0 2px 4px #15434110}
+#archive select{max-width:100%;padding:9px;color:#173740;font-size:14px;display:block;width:100%;margin-top:6px;background:#fff}
+#archive label{display:block;font-size:12px;color:#577278}
+#filters{display:grid;grid-template-columns:1fr 1.6fr 1.6fr 1fr 1fr;gap:12px}
+#archive h2{font-size:16px}#archive h2 small{font-size:12px;font-weight:400;margin-left:5px}
+#archive .metric{border-radius:12px;box-shadow:none;padding:16px 19px}#archive .big{font-size:32px;font-variant-numeric:tabular-nums}
+#archive .metric.first{color:white;background:linear-gradient(125deg,#123d46,#006c65);border-color:#174b4d}
+#archive .first small,#archive .first .sub{color:#d3efed}
+#archive .metric small,#archive .metric .sub{display:block}.pos{color:#007566}.neg{color:#a04b29}.muted{color:#678187}.number{font-variant-numeric:tabular-nums}
+#archive .panel{padding:19px 21px}
+#archive .cardsplit{display:grid;grid-template-columns:1.1fr 1fr;gap:15px;align-items:stretch}
+#flow{display:flex;gap:4px;height:19px;overflow:hidden;border-radius:6px;margin:20px 0 14px;background:#e5eff0}
+#flow div{background:var(--tone);min-width:3px}.keyrow{display:flex;gap:20px;flex-wrap:wrap;color:#536e74;font-size:13px}.keyrow b{font-size:17px;color:#183b42;margin-left:4px}
+#deltas{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:14px}
+#deltas div{background:#f3f7f7;border-radius:8px;padding:10px 13px}#deltas strong{font:600 24px/1.5 "Segoe UI";display:block}
+#archive .note{margin-top:13px;padding-top:12px}.pill{font-weight:500;border-radius:6px;display:inline-block;padding:2px 8px;font-size:12px;white-space:nowrap}
+#aTable tr.focused td{background:#e8f6f2;font-weight:600}#archive td button{padding:2px 0;color:var(--teal);border:0;background:none}
+#archive .scroll{max-height:435px;overflow:auto}#archive th{position:sticky;top:0;z-index:1}#archive td:first-child,#archive th:first-child{position:sticky;left:0;background:#f6fafa;z-index:2}#archive th:first-child{z-index:3}
+#archive .tag{margin-left:0}#archive .smallbar{display:inline-block;vertical-align:middle;background:#e1edec;width:55px;height:6px;border-radius:10px;overflow:hidden;margin-left:8px}.smallbar i{display:block;background:#008477;height:100%}
+#archive input[type=checkbox]{accent-color:var(--teal);vertical-align:-2px}
+#archive .compact{width:auto;max-width:162px;margin:0;padding:6px 9px;font-size:13px}
+#eFind{cursor:text;padding:6px 10px;max-width:132px}#archive .summaryNote{background:#e4f1ef;border-radius:9px;padding:12px 16px;font-size:13px;color:#215b55;line-height:1.7;margin-top:12px}
+#archive .summaryNote.warn{background:#fff2e3;color:#834211}
+#archive .sourceLine{margin-top:6px;color:#5a7379;font-size:13px}#archive .bottom{font-size:12px;line-height:1.8;color:var(--sub);padding:14px 2px 0}
+#archive .faint{background:#eff4f5;color:#49646a}.gridStats{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 2px}.gridStats span{background:#f1f7f6;border-radius:6px;padding:8px 12px}
+@media(max-width:900px){#filters{grid-template-columns:repeat(3,minmax(0,1fr))}header .wrap{gap:14px}nav{gap:13px}#archive .cardsplit{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){#filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#filters label:nth-child(3){grid-column:span 2}#archive .panel,#archive .metric{padding:13px}#archive .metric .big{font-size:26px}#archive .keyrow{gap:11px}#archive .hero .buttons{width:auto}#archive .tabs button{padding:6px 12px}#archive .hero h1{font-size:22px}header nav{justify-content:space-between;gap:0;font-size:13px}header nav button{padding-left:1px;padding-right:1px}#deltas{gap:6px}#deltas div{padding:8px}#deltas strong{font-size:20px}#archive .hero{gap:12px}.panel td{padding:10px}#archive .sourceLine{font-size:12px}}
+#filters{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:680px){#filters{grid-template-columns:1fr 1fr}#filters label:nth-child(3){grid-column:auto}#filters label:last-child{grid-column:span 2}}</style></head>
 <body>
-<header><div class="wrap"><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#4ce0bd"/><path d="M7 24 L14 15 20 20 28 10" fill="none" stroke="#103745" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="3" fill="#103745"/></svg>DrawLab</div><nav><button class="on" data-view="0">回测总览</button><button data-view="1">历史统计</button><button data-view="2">逐期核对</button></nav><div class="local">本地计算 · 数据不上传</div></div></header>
+<header><div class="wrap"><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#4ce0bd"/><path d="M7 24 L14 15 20 20 28 10" fill="none" stroke="#103745" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="10" r="3" fill="#103745"/></svg>DrawLab <small>v0.2.0</small></div><nav><button class="on" data-view="3">研究复盘</button><button data-view="0">基础回测</button><button data-view="1">历史统计</button><button data-view="2">模拟核对</button></nav><div class="local">本地计算 · 数据不上传</div></div></header><div class="wrap" id="busy" style="padding-top:24px;color:#006e60" role="status">正在整理逐期记录…</div>
 <main class="wrap">
-<div class="row hero"><div><h1><span id="title">回测总览</span> <span id="badge" class="tag"></span></h1><p id="source" class="sub"></p></div><div class="buttons"><button id="help">方法说明</button><button id="import">↑ 导入数据</button><button class="primary" id="download">↓ 导出结果</button></div></div>
-<form class="panel controls" id="settings">
+<section id="archive" hidden>
+<div id="reviewHead" class="row hero">
+ <div><h1>研究复盘 <span id="rBadge" class="tag"></span></h1><div id="aInfo" class="sourceLine"></div></div>
+ <div class="buttons"><div class="tabs"><button id="ssqTab">双色球</button><button id="dltTab">大乐透</button></div><button id="rHelp" class="lite">口径说明</button><button class="primary" id="rSave">↓ 导出对照</button></div>
+</div>
+<article class="panel">
+ <div id="filters"><label hidden>研究轮次<select id="aRound"></select></label><label>观察方案<select id="aPlan"></select></label><label>对照方案<select id="aRef"></select></label><label hidden>开奖年份<select id="aYear"></select></label><label>统计区间<select id="aSpan"><option value="0">全部可比期</option><option value="30">近 30 期</option><option value="60">近 60 期</option><option value="120">近 120 期</option><option value="300">近 300 期</option></select></label></div>
+ <div class="row gap"><span class="sub" id="rScope"></span><label hidden id="unverified"><input type="checkbox" id="omit"> 排除未独立核实记录</label><button class="link" id="rReset">重置筛选</button></div>
+</article>
+<div id="rAlert" class="summaryNote"></div>
+<div class="metrics number" id="rCards"></div>
+<div class="cardsplit">
+ <article class="panel"><div class="row"><h2>差一球的期次去了哪里</h2><button class="link" id="seeClose">逐期查看 →</button></div><div id="breakdown"></div></article>
+ <article class="panel"><h2>主区覆盖变化 <small>与对照逐期配对</small></h2><div id="deltas"></div><div id="pairText" class="note"></div></article>
+</div>
+<article class="panel gap"><div class="row"><h2 id="tableHead">方案对比</h2><small>点方案名称切换观察对象，所有数字按期去重</small></div><div id="aTable"></div></article>
+<article class="panel gap" id="checkRows"><div class="row"><h2>期次追溯</h2><div class="buttons"><input id="eFind" placeholder="搜索期号" aria-label="搜索回测期号"><select class="compact" id="eFilter" aria-label="筛选变化"><option value="high">任一方至少差一</option><option value="close">对照恰差一</option><option value="up">差一升全</option><option value="down">差一降档</option><option value="full">观察方案全中</option><option value="lost">失去全中</option><option value="dual">同注双区达标</option><option value="change">最高命中有变化</option><option value="all">所有可比期</option></select></div></div>
+<div id="eTable"></div></article>
+<div class="bottom" id="rCaveat"></div>
+</section>
+<div id="basicHero" hidden class="row hero"><div><h1><span id="title">基础回测</span> <span id="badge" class="tag"></span></h1><p id="source" class="sub"></p></div><div class="buttons"><button id="help">方法说明</button><button id="import">↑ 导入数据</button><button class="primary" id="download">↓ 导出结果</button></div></div>
+<form class="panel controls" id="settings" hidden>
 <label>彩种<select id="game"><option value="ssq">双色球</option><option value="dlt">大乐透</option></select></label>
 <label>历史窗口<select id="win"></select></label>
 <label>每期注数<select id="size"><option>1</option><option>10</option><option>50</option><option selected>100</option></select></label>
@@ -20,7 +69,7 @@
 <button class="primary" type="submit" id="go">运行回测</button>
 </form>
 <div id="error" role="alert" hidden></div>
-<section id="summary">
+<section id="summary" hidden>
 <div class="metrics" id="cards"></div>
 <div class="grid">
 <article class="panel"><div class="row"><h2 id="plotTitle">累计达标期数</h2><div class="seg"><button class="on" id="total">累计期数</button><button id="rolling">滚动达标率</button></div></div><div id="keys" class="tags"></div><div class="plot" id="plot"></div><div class="sub" id="caption"></div></article>
@@ -30,9 +79,10 @@
 </section>
 <section hidden id="history"><div id="stats"></div><article class="panel gap"><div class="row"><h2>原始记录</h2><button id="raw" class="lite">下载当前数据</button></div><div id="records"></div></article></section>
 <section hidden id="audit" class="panel gap"><div class="row"><h2>逐期核对</h2><div class="buttons"><input id="query" placeholder="搜索期号" aria-label="搜索期号" size="12"><select id="filter"><option value="all">全部结果</option><option value="diff">方法间有分歧</option><option value="any">至少一法达标</option><option value="none">均未达标</option></select></div></div><p class="sub gap">各方法列显示达标注数。点击“看明细”可复算本期所有组合。</p><div id="audits"></div></section>
-<footer class="row"><span>DrawLab 0.1.0　·　仅供统计研究。历史表现不能证明未来存在预测优势。</span><button class="link" id="reset">恢复当前彩种模拟数据</button></footer>
+<footer class="row"><span>DrawLab 0.2.0　·　仅供统计研究。历史表现不能证明未来存在预测优势。</span><button hidden class="link" id="reset">恢复当前彩种模拟数据</button></footer>
 </main>
 <dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button class="lite" id="close">关闭 ×</button></div><div id="body"></div></dialog>
 <script src="engine.js"></script>
+<script src="review.js"></script>
 <script src="ui.js"></script>
 </body></html>

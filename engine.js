@@ -90,13 +90,14 @@ const DrawLab = (() => {
     return {h,e,pass:h>=o.h&&e>=o.e};
   }
   function score(tickets,actual,o){
-    let h=-1,e=-1,count=0;
+    let h=-1,e=-1,count=0,dual=-1;
     for(const t of tickets){
       const s=grade(t,actual,o);
       if(s.h>h || (s.h===h && s.e>e)){h=s.h;e=s.e}
+      if(s.e===actual.b.length)dual=Math.max(dual,s.h);
       if(s.pass)count++;
     }
-    return {h,e,count,pass:count>0};
+    return {h,e,count,dual,pass:count>0};
   }
   function run(rows,g,o){
     if(![o.win,o.size,o.seed,o.h,o.e].every(Number.isInteger)||o.win<1||o.win>=rows.length||
